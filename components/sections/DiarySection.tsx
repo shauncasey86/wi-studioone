@@ -13,6 +13,7 @@ export default async function DiarySection() {
     maxHours: settings.maxHours,
     resetHours: settings.resetHours,
     daysAhead: settings.daysAhead,
+    pendingTtlHrs: settings.pendingTtlHrs,
     prices: Object.fromEntries(rateTiers.map((t) => [t.hours, t.price])),
     bacs,
   };

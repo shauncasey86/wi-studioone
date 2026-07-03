@@ -6,6 +6,7 @@ import { CONTENT_GROUPS, getPath } from "@/lib/admin/content-fields";
 import RichField from "@/components/admin/RichField";
 import ImageField from "@/components/admin/ImageField";
 import PageHeader from "@/components/admin/PageHeader";
+import { SubmitButton, SaveStatus } from "@/components/admin/SubmitButton";
 
 export const dynamic = "force-dynamic";
 
@@ -41,9 +42,9 @@ export default async function ContentPage() {
                 <div key={f.path}>
                   <label htmlFor={f.path}>{f.label}</label>
                   {f.kind === "rich" ? (
-                    <RichField name={f.path} defaultValue={val} />
+                    <RichField id={f.path} name={f.path} defaultValue={val} />
                   ) : f.kind === "image" ? (
-                    <ImageField name={f.path} defaultValue={val} />
+                    <ImageField id={f.path} name={f.path} defaultValue={val} />
                   ) : f.kind === "textarea" || f.kind === "lines" ? (
                     <textarea
                       id={f.path}
@@ -63,19 +64,22 @@ export default async function ContentPage() {
               );
             })}
             <div className="ops">
-              <button
+              <SubmitButton
                 className="ghost"
-                type="submit"
                 formAction={resetContentSection.bind(null, group.key)}
+                confirm={`Reset “${group.title}” to its default copy? This overwrites the current text.`}
               >
                 Reset this section to defaults
-              </button>
+              </SubmitButton>
             </div>
           </fieldset>
         ))}
-        <button className="btn" type="submit">
-          Save content
-        </button>
+        <div className="row">
+          <SubmitButton className="btn" pendingLabel="Saving…">
+            Save content
+          </SubmitButton>
+          <SaveStatus />
+        </div>
       </form>
     </>
   );

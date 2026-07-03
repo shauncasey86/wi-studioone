@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import {
   createBooking,
   fetchAvailability,
+  fetchAvailabilityShared,
   claimPayment,
 } from "@/lib/availability";
 
@@ -24,6 +25,7 @@ export type DiaryConfig = {
   maxHours: number;
   resetHours: number;
   daysAhead: number;
+  pendingTtlHrs: number;
   prices: Record<number, number>;
   bacs: {
     accountName: string;
@@ -138,6 +140,8 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
     const $ = (id: string) => document.getElementById(id);
     const summary = $("summary"),
       live = $("book-live"),
+      bookError = $("book-error"),
+      bookHeld = $("book-held"),
       clearBtn = $("clear"),
       confirmBtn = $("confirm"),
       msgBtn = $("message-host"),
@@ -154,7 +158,36 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
     const stepPay = $("step-pay"),
       nameInput = $("bk-name") as HTMLInputElement | null,
       emailInput = $("bk-email") as HTMLInputElement | null,
+      nameErr = $("bk-name-err"),
+      emailErr = $("bk-email-err"),
       payBtn = $("pay-confirm");
+
+    // Disabled state that matches for pointer AND keyboard: aria-disabled keeps
+    // the control announced, tabindex=-1 takes it out of the tab order.
+    const setDisabled = (el: Element | null, disabled: boolean) => {
+      if (!el) return;
+      if (disabled) {
+        el.setAttribute("aria-disabled", "true");
+        el.setAttribute("tabindex", "-1");
+      } else {
+        el.removeAttribute("aria-disabled");
+        el.removeAttribute("tabindex");
+      }
+    };
+    // Visible booking/claim errors (not only the visually-hidden live region).
+    const showError = (msg: string) => {
+      if (bookError) {
+        bookError.textContent = msg;
+        (bookError as HTMLElement).hidden = false;
+      }
+      if (live) live.textContent = msg;
+    };
+    const clearError = () => {
+      if (bookError) {
+        bookError.textContent = "";
+        (bookError as HTMLElement).hidden = true;
+      }
+    };
 
     const ac = new AbortController();
     const signal = ac.signal;
@@ -469,8 +502,10 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
       if (!any) {
         const p = document.createElement("p");
         p.className = "times-empty";
-        p.textContent =
-          "No openings long enough that day — try another day, or message the studio and we’ll sort something out.";
+        p.innerHTML =
+          'No openings long enough that day — try another day, or ' +
+          '<a href="mailto:hello@studioone.room?subject=Booking%20enquiry%20%E2%80%94%20StudioONE">message the studio</a>' +
+          " and we’ll sort something out.";
         pickTimes.appendChild(p);
       }
     };
@@ -557,14 +592,8 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
       }
       if (summary) summary.innerHTML = vis;
       if (live && say) live.textContent = say;
-      if (confirmBtn) {
-        if (canBook) confirmBtn.removeAttribute("aria-disabled");
-        else confirmBtn.setAttribute("aria-disabled", "true");
-      }
-      if (clearBtn) {
-        if (sel.start !== null) clearBtn.removeAttribute("aria-disabled");
-        else clearBtn.setAttribute("aria-disabled", "true");
-      }
+      setDisabled(confirmBtn, !canBook);
+      setDisabled(clearBtn, sel.start === null);
       updateMessageHref();
     };
 
@@ -644,20 +673,51 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
       nameInput.value.trim() !== "" &&
       reEmail(emailInput.value.trim());
     const refreshPay = () => {
-      if (payBtn) {
-        if (payReady()) payBtn.removeAttribute("aria-disabled");
-        else payBtn.setAttribute("aria-disabled", "true");
+      // inline email-format hint once the guest has typed something, so it's
+      // clear why the Reserve button is still disabled
+      if (emailInput && emailErr) {
+        const v = emailInput.value.trim();
+        const bad = v !== "" && !reEmail(v);
+        emailInput.setAttribute("aria-invalid", bad ? "true" : "false");
+        emailErr.textContent = bad
+          ? "Enter a full email like you@example.com."
+          : "";
+        (emailErr as HTMLElement).hidden = !bad;
       }
+      // clear the name error as soon as they start typing one
+      if (nameInput && nameErr && nameInput.value.trim() !== "") {
+        nameInput.setAttribute("aria-invalid", "false");
+        (nameErr as HTMLElement).hidden = true;
+      }
+      setDisabled(payBtn, !payReady());
     };
     if (nameInput) nameInput.addEventListener("input", refreshPay, { signal });
     if (emailInput)
       emailInput.addEventListener("input", refreshPay, { signal });
+    if (nameInput && nameErr)
+      nameInput.addEventListener(
+        "blur",
+        () => {
+          const empty = nameInput.value.trim() === "";
+          nameInput.setAttribute("aria-invalid", empty ? "true" : "false");
+          nameErr.textContent = empty ? "Please enter a name." : "";
+          (nameErr as HTMLElement).hidden = !empty;
+        },
+        { signal },
+      );
 
     const openPay = () => {
       if (sel.start === null) return;
       if (stepPay) (stepPay as HTMLElement).hidden = false;
       if (confirmBtn) (confirmBtn as HTMLElement).hidden = true;
       refreshPay();
+      // the confirm button that was pressed is now hidden — make sure the
+      // freshly-revealed fields are on-screen (esp. on mobile)
+      if (stepPay)
+        (stepPay as HTMLElement).scrollIntoView({
+          block: "nearest",
+          behavior: "smooth",
+        });
       if (nameInput) nameInput.focus({ preventScroll: true });
       if (live)
         live.textContent =
@@ -745,6 +805,8 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
       modalBody
         .querySelector<HTMLElement>("[data-modal-dismiss]")
         ?.focus({ preventScroll: true });
+      // booking handed over — clear the persistent "slot held" note
+      if (bookHeld) (bookHeld as HTMLElement).hidden = true;
       if (summary)
         summary.innerHTML =
           '<span class="empty">Payment noted — your code will be emailed once it clears.</span>';
@@ -770,6 +832,13 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
           "payment</strong>. Your door code emails to <strong>" +
           esc(p.email) +
           "</strong> once it clears.</p>" +
+          (config.pendingTtlHrs > 0
+            ? '<p class="pay-note">Your slot is held for <strong>' +
+              config.pendingTtlHrs +
+              " hour" +
+              (config.pendingTtlHrs === 1 ? "" : "s") +
+              "</strong> — send the transfer and press <strong>I’ve sent the payment</strong> before then, or the slot is released.</p>"
+            : "") +
           '<dl class="bacs modal-bacs">' +
           '<div class="bacs-h"><span>Bank transfer · ' +
           esc(p.day) +
@@ -796,6 +865,7 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
           money(p.price) +
           "</dd></div>" +
           "</dl>" +
+          '<p class="book-error" id="paid-err" hidden></p>' +
           '<div class="modal-actions">' +
           '<button type="button" class="btn" id="paid-confirm">I’ve sent the payment <span class="ar" aria-hidden="true">→</span></button>' +
           '<button type="button" class="ghost" data-modal-dismiss>Close</button>' +
@@ -809,24 +879,43 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
             "click",
             () => {
               if (paidBtn.getAttribute("aria-disabled") === "true") return;
-              paidBtn.setAttribute("aria-disabled", "true");
+              const paidErr =
+                modalBody.querySelector<HTMLElement>("#paid-err");
+              if (paidErr) paidErr.hidden = true;
+              setDisabled(paidBtn, true);
               paidBtn.innerHTML = "Letting the studio know…";
               claimPayment(p.reference).then((res) => {
                 if (res.ok) {
                   renderClaimed(p);
                 } else {
-                  paidBtn.removeAttribute("aria-disabled");
+                  setDisabled(paidBtn, false);
                   paidBtn.innerHTML =
                     'I’ve sent the payment <span class="ar" aria-hidden="true">→</span>';
-                  if (live)
-                    live.textContent =
-                      "Sorry — we couldn’t record that just now. Please try again, or message the studio.";
+                  const msg =
+                    "Sorry — we couldn’t record that just now. Please try again, or message the studio.";
+                  if (paidErr) {
+                    paidErr.textContent = msg;
+                    paidErr.hidden = false;
+                  }
+                  if (live) live.textContent = msg;
                 }
               });
             },
             { signal },
           );
         openModal();
+        // Persist the reference + a way back to the bank details, so closing the
+        // modal (or coming back later to pay) doesn't strand the guest.
+        if (bookHeld) {
+          bookHeld.innerHTML =
+            "Slot held — reference <b>" +
+            esc(p.reference) +
+            "</b>. Send your transfer, then tell us it’s paid. " +
+            '<button type="button" id="reopen-bacs">Show bank details</button>';
+          (bookHeld as HTMLElement).hidden = false;
+          const rb = bookHeld.querySelector<HTMLElement>("#reopen-bacs");
+          if (rb) rb.addEventListener("click", openModal, { signal });
+        }
       }
       if (summary)
         summary.innerHTML =
@@ -859,8 +948,19 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
           const dayIdx = sel.dayIdx!,
             startIdx = sel.start!,
             endIdx = sel.end!;
-          payBtn.setAttribute("aria-disabled", "true");
+          clearError();
+          setDisabled(payBtn, true);
           payBtn.innerHTML = "Reserving…";
+          // refresh availability after a booking; keep the current view if the
+          // refetch itself fails rather than falling back to a wide-open calendar
+          const refresh = () =>
+            fetchAvailability().then((d) => {
+              if (!d) return;
+              BOOKINGS = d;
+              build();
+              buildDays();
+              chooseDay(dayIdx);
+            });
           createBooking(payload).then((res) => {
             if (res.ok) {
               renderPending({
@@ -874,7 +974,7 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
               });
               // Reset the picker beneath the modal to reflect the new booking,
               // and restore the confirm button for the next reservation.
-              payBtn.removeAttribute("aria-disabled");
+              setDisabled(payBtn, false);
               payBtn.innerHTML =
                 'Reserve the room <span class="ar" aria-hidden="true">→</span>';
               if (nameInput) nameInput.value = "";
@@ -882,38 +982,39 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
               if (confirmBtn)
                 confirmBtn.innerHTML =
                   'Continue to payment <span class="ar" aria-hidden="true">→</span>';
-              fetchAvailability().then((d) => {
-                BOOKINGS = d || {};
-                build();
-                buildDays();
-                chooseDay(dayIdx);
-              });
+              refresh();
             } else {
-              payBtn.removeAttribute("aria-disabled");
+              setDisabled(payBtn, false);
               payBtn.innerHTML =
                 'Reserve the room <span class="ar" aria-hidden="true">→</span>';
-              if (live)
-                live.textContent =
-                  res.error === "unavailable"
-                    ? "Sorry — that slot was just taken. Please pick another."
-                    : "Something went wrong. Please try again.";
-              if (res.error === "unavailable") {
-                fetchAvailability().then((d) => {
-                  BOOKINGS = d || {};
-                  build();
-                  buildDays();
-                  chooseDay(dayIdx);
-                });
-              }
+              showError(
+                res.error === "unavailable"
+                  ? "Sorry — that slot was just taken. Please pick another."
+                  : "Something went wrong. Please try again.",
+              );
+              if (res.error === "unavailable") refresh();
             }
           });
         },
         { signal },
       );
 
-    /* ════ boot: one fetch feeds the picker ════ */
-    fetchAvailability().then((data) => {
-      BOOKINGS = data || {};
+    /* ════ boot: one (shared) fetch feeds the picker ════ */
+    fetchAvailabilityShared().then((data) => {
+      if (data === null) {
+        // couldn't load — surface it rather than render a wide-open calendar
+        if (pickDays) pickDays.innerHTML = "";
+        const kick = $("slot-kicker");
+        if (kick) kick.textContent = "Diary unavailable";
+        const dh = $("slot-day");
+        if (dh) dh.textContent = "Couldn’t load the diary.";
+        showError(
+          "Couldn’t load live availability just now. Please refresh, or use Message to check your slot with the studio.",
+        );
+        return;
+      }
+      clearError();
+      BOOKINGS = data;
       build();
       buildDays();
       chooseDay(0);
@@ -931,6 +1032,21 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
           <span id="cal-month">&nbsp;</span>
           <span className="r">Updated live</span>
         </div>
+
+        <p className="book-disclose">
+          Payment is by <b>bank transfer (BACS)</b> — reserve to hold your slot,
+          then the account details and your reference appear straight away, and
+          your door code is emailed once the transfer clears.
+        </p>
+        <noscript>
+          <p className="book-disclose">
+            The live booking diary needs JavaScript. To book, email{" "}
+            <a href="mailto:hello@studioone.room?subject=Booking%20enquiry%20%E2%80%94%20StudioONE">
+              hello@studioone.room
+            </a>{" "}
+            with the day and time you&apos;d like.
+          </p>
+        </noscript>
 
         <div className="diary">
           {/* step 1 — the calendar */}
@@ -950,7 +1066,12 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
               role="radiogroup"
               aria-label="Pick a day, four weeks out"
               data-lenis-prevent=""
-            ></div>
+            >
+              {/* skeleton shown until availability loads; buildDays() replaces it */}
+              {Array.from({ length: 28 }, (_, i) => (
+                <span key={i} className="cell-skeleton" aria-hidden="true" />
+              ))}
+            </div>
             <p className="cal-legend" aria-hidden="true">
               <span className="lg lg-open">Open</span>
               <span className="lg lg-some">Filling</span>
@@ -971,9 +1092,9 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
               <span className="slot-k" id="slot-kicker">
                 The diary
               </span>
-              <h2 className="slot-day empty" id="slot-day">
+              <h3 className="slot-day empty" id="slot-day">
                 Pick a day to begin.
-              </h2>
+              </h3>
             </div>
 
             <div className="slot-body">
@@ -1034,7 +1155,12 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
                 <legend className="sblock-h">Your details</legend>
                 <div className="bfields">
                   <div className="bfield">
-                    <label htmlFor="bk-name">Name</label>
+                    <label htmlFor="bk-name">
+                      Name{" "}
+                      <span className="req" aria-hidden="true">
+                        *
+                      </span>
+                    </label>
                     <input
                       id="bk-name"
                       type="text"
@@ -1042,10 +1168,23 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
                       autoComplete="name"
                       placeholder="Who's the booking for?"
                       required
+                      aria-required="true"
+                      aria-describedby="bk-name-err"
                     />
+                    <span
+                      className="bfield-error"
+                      id="bk-name-err"
+                      role="alert"
+                      hidden
+                    ></span>
                   </div>
                   <div className="bfield">
-                    <label htmlFor="bk-email">Email</label>
+                    <label htmlFor="bk-email">
+                      Email{" "}
+                      <span className="req" aria-hidden="true">
+                        *
+                      </span>
+                    </label>
                     <input
                       id="bk-email"
                       type="email"
@@ -1054,7 +1193,15 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
                       inputMode="email"
                       placeholder="Where your code should land"
                       required
+                      aria-required="true"
+                      aria-describedby="bk-email-err"
                     />
+                    <span
+                      className="bfield-error"
+                      id="bk-email-err"
+                      role="alert"
+                      hidden
+                    ></span>
                   </div>
                 </div>
                 <div className="pay">
@@ -1069,6 +1216,7 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
                     className="btn pay-btn"
                     id="pay-confirm"
                     aria-disabled="true"
+                    tabIndex={-1}
                   >
                     Reserve the room{" "}
                     <span className="ar" aria-hidden="true">
@@ -1078,6 +1226,9 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
                 </div>
               </fieldset>
             </div>
+
+            <p className="book-error" id="book-error" role="alert" hidden></p>
+            <div className="book-held" id="book-held" hidden></div>
 
             <div className="bookbar">
               <div className="summary" id="summary">
@@ -1089,6 +1240,7 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
                   type="button"
                   id="clear"
                   aria-disabled="true"
+                  tabIndex={-1}
                 >
                   Clear
                 </button>
@@ -1105,6 +1257,7 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
                   type="button"
                   id="confirm"
                   aria-disabled="true"
+                  tabIndex={-1}
                 >
                   Continue to payment{" "}
                   <span className="ar" aria-hidden="true">
@@ -1140,7 +1293,7 @@ export default function BookingDiary({ config }: { config: DiaryConfig }) {
         </div>
       </div>
 
-      <p className="vh" id="book-live" role="status" aria-live="polite"></p>
+      <p className="vh" id="book-live" role="status"></p>
     </>
   );
 }

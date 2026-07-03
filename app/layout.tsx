@@ -98,7 +98,18 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en-GB" className={`${fraunces.variable} ${spaceMono.variable}`}>
-      <body>{children}</body>
+      <body>
+        {/* Enable the reveal animations before first paint only when motion is
+            allowed — so the hero/reveal content is visible without JS and under
+            reduced-motion, but doesn't flash in when GSAP takes over. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('anim-ready')}}catch(e){}",
+          }}
+        />
+        {children}
+      </body>
     </html>
   );
 }

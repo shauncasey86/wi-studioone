@@ -22,14 +22,31 @@ export type BookingResult = {
   error?: string;
 };
 
-export async function fetchAvailability(): Promise<Availability> {
+/**
+ * Fetch availability. Returns null (not an empty map) on any failure so callers
+ * can tell "no bookings" apart from "couldn't load" — an empty {} would render a
+ * misleadingly wide-open calendar.
+ */
+export async function fetchAvailability(): Promise<Availability | null> {
   try {
     const res = await fetch("/api/availability", { cache: "no-store" });
-    if (!res.ok) return {};
+    if (!res.ok) return null;
     return (await res.json()) as Availability;
   } catch {
-    return {};
+    return null;
   }
+}
+
+// The diary and the hero day-arc both load availability on mount. Coalesce those
+// two near-simultaneous requests into one; the short TTL means a later refetch
+// (e.g. after a booking) still gets fresh data.
+let shared: { at: number; promise: Promise<Availability | null> } | null = null;
+export function fetchAvailabilityShared(): Promise<Availability | null> {
+  const now = Date.now();
+  if (shared && now - shared.at < 2000) return shared.promise;
+  const promise = fetchAvailability();
+  shared = { at: now, promise };
+  return promise;
 }
 
 export async function createBooking(

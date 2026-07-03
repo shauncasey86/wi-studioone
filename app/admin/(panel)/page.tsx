@@ -6,6 +6,7 @@ import { enterTestMode, exitTestMode } from "@/lib/admin/testmode";
 import { resetEverything } from "@/lib/admin/reset";
 import { todayKey, addDays, isoOf } from "@/lib/booking/time";
 import PageHeader from "@/components/admin/PageHeader";
+import { SubmitButton } from "@/components/admin/SubmitButton";
 
 export const dynamic = "force-dynamic";
 
@@ -180,9 +181,13 @@ export default async function Dashboard() {
                 edits made now are temporary.
               </p>
               <form action={exitTestMode}>
-                <button className="btn" type="submit">
+                <SubmitButton
+                  className="btn"
+                  pendingLabel="Resetting…"
+                  confirm="Turn off testing mode? This deletes any test bookings and restores content, lists, blocks and holds to how they were."
+                >
                   Turn off &amp; reset
-                </button>
+                </SubmitButton>
               </form>
             </div>
           ) : (
@@ -194,9 +199,9 @@ export default async function Dashboard() {
                 now.
               </p>
               <form action={enterTestMode}>
-                <button className="btn" type="submit">
+                <SubmitButton className="btn" pendingLabel="Starting…">
                   Turn on testing mode
-                </button>
+                </SubmitButton>
               </form>
             </div>
           )}
@@ -214,9 +219,13 @@ export default async function Dashboard() {
               images.
             </p>
             <form action={resetEverything}>
-              <button className="ghost" type="submit">
+              <SubmitButton
+                className="ghost"
+                pendingLabel="Resetting…"
+                confirm="Reset ALL content and lists to their defaults? This overwrites every section's copy and cannot be undone. Bookings, pricing, settings and images are not affected."
+              >
                 Reset all content &amp; lists
-              </button>
+              </SubmitButton>
             </form>
           </div>
         </section>

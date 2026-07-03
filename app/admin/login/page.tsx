@@ -36,11 +36,11 @@ export default function LoginPage() {
             required
           />
           {state?.error ? (
-            <p className="err" style={{ marginTop: "0.8rem" }}>
+            <p className="err stack-sm" role="alert">
               {state.error}
             </p>
           ) : null}
-          <div style={{ marginTop: "1.2rem" }}>
+          <div className="stack">
             <button className="btn" type="submit" disabled={pending}>
               {pending ? "Signing in…" : "Sign in"}
             </button>

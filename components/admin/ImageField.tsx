@@ -6,9 +6,11 @@ import { uploadMedia } from "@/lib/admin/actions";
 // Image field: an editable URL plus an uploader. Uploading posts the file to the
 // uploadMedia server action and fills the URL on success.
 export default function ImageField({
+  id,
   name,
   defaultValue,
 }: {
+  id?: string;
   name: string;
   defaultValue: string;
 }) {
@@ -41,19 +43,20 @@ export default function ImageField({
   return (
     <div>
       <input
+        id={id}
         type="text"
         name={name}
         value={url}
         onChange={(e) => setUrl(e.target.value)}
         placeholder="https://… or upload below"
       />
-      <div className="row" style={{ marginTop: "0.4rem" }}>
+      <div className="row stack-sm">
         <input
           ref={fileRef}
           type="file"
           accept="image/*"
           onChange={onFile}
-          style={{ color: "var(--a-dim)", fontSize: 12 }}
+          style={{ color: "var(--moss)", fontSize: 12 }}
         />
         {url ? (
           <button type="button" className="ghost" onClick={onRemove}>

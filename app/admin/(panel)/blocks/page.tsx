@@ -3,6 +3,7 @@ import { requireCapability } from "@/lib/session";
 import { createBlock, deleteBlock } from "@/lib/admin/booking-actions";
 import { isoOf } from "@/lib/booking/time";
 import PageHeader from "@/components/admin/PageHeader";
+import { SubmitButton } from "@/components/admin/SubmitButton";
 
 export const dynamic = "force-dynamic";
 
@@ -32,11 +33,11 @@ export default async function BlocksPage() {
       <form action={createBlock}>
         <fieldset>
           <div className="row">
-            <div style={{ flex: 2 }}>
+            <div className="grow-2">
               <label htmlFor="b-date">Date</label>
               <input id="b-date" name="date" type="date" required />
             </div>
-            <div style={{ flex: 1 }}>
+            <div className="grow-1">
               <label htmlFor="b-start">Start hour (0–23)</label>
               <input
                 id="b-start"
@@ -47,7 +48,7 @@ export default async function BlocksPage() {
                 required
               />
             </div>
-            <div style={{ flex: 1 }}>
+            <div className="grow-1">
               <label htmlFor="b-end">End hour (exclusive)</label>
               <input
                 id="b-end"
@@ -66,10 +67,10 @@ export default async function BlocksPage() {
             type="text"
             placeholder="e.g. Maintenance"
           />
-          <div style={{ marginTop: "0.9rem" }}>
-            <button className="btn" type="submit">
+          <div className="stack-sm">
+            <SubmitButton className="btn" pendingLabel="Adding…">
               Add block
-            </button>
+            </SubmitButton>
           </div>
         </fieldset>
       </form>
@@ -80,16 +81,20 @@ export default async function BlocksPage() {
       ) : (
         blocks.map((b) => (
           <div className="list-item" key={b.id}>
-            <div className="row" style={{ justifyContent: "space-between" }}>
+            <div className="row row-between">
               <div>
                 <strong>{isoOf(b.date)}</strong> · {hh(b.startHour)}–
                 {hh(b.endHour)}
                 {b.label ? ` · ${b.label}` : ""}
               </div>
               <form action={deleteBlock.bind(null, b.id)}>
-                <button className="ghost btn" type="submit">
+                <SubmitButton
+                  className="ghost btn"
+                  pendingLabel="Deleting…"
+                  confirm="Delete this block? It frees the slot on the live diary."
+                >
                   Delete
-                </button>
+                </SubmitButton>
               </form>
             </div>
           </div>

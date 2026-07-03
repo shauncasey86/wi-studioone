@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { requireCapability } from "@/lib/session";
 import { createHold, deleteHold } from "@/lib/admin/booking-actions";
 import PageHeader from "@/components/admin/PageHeader";
+import { SubmitButton } from "@/components/admin/SubmitButton";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,7 @@ export default async function HoldsPage() {
       <form action={createHold}>
         <fieldset>
           <div className="row">
-            <div style={{ flex: 2 }}>
+            <div className="grow-2">
               <label htmlFor="h-weekday">Weekday</label>
               <select id="h-weekday" name="weekday" required>
                 {DOW.map((d, i) => (
@@ -51,7 +52,7 @@ export default async function HoldsPage() {
                 ))}
               </select>
             </div>
-            <div style={{ flex: 1 }}>
+            <div className="grow-1">
               <label htmlFor="h-start">Start hour (0–23)</label>
               <input
                 id="h-start"
@@ -62,7 +63,7 @@ export default async function HoldsPage() {
                 required
               />
             </div>
-            <div style={{ flex: 1 }}>
+            <div className="grow-1">
               <label htmlFor="h-end">End hour (exclusive)</label>
               <input
                 id="h-end"
@@ -81,10 +82,10 @@ export default async function HoldsPage() {
             type="text"
             placeholder="e.g. Yoga class"
           />
-          <div style={{ marginTop: "0.9rem" }}>
-            <button className="btn" type="submit">
+          <div className="stack-sm">
+            <SubmitButton className="btn" pendingLabel="Adding…">
               Add hold
-            </button>
+            </SubmitButton>
           </div>
         </fieldset>
       </form>
@@ -95,16 +96,20 @@ export default async function HoldsPage() {
       ) : (
         holds.map((h) => (
           <div className="list-item" key={h.id}>
-            <div className="row" style={{ justifyContent: "space-between" }}>
+            <div className="row row-between">
               <div>
                 <strong>{DOW[h.weekday]}</strong> · {hh(h.startHour)}–
                 {hh(h.endHour)}
                 {h.label ? ` · ${h.label}` : ""}
               </div>
               <form action={deleteHold.bind(null, h.id)}>
-                <button className="ghost btn" type="submit">
+                <SubmitButton
+                  className="ghost btn"
+                  pendingLabel="Deleting…"
+                  confirm="Delete this weekly hold? It reopens that slot on every matching weekday."
+                >
                   Delete
-                </button>
+                </SubmitButton>
               </form>
             </div>
           </div>

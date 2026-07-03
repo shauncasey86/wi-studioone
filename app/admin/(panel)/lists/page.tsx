@@ -11,6 +11,7 @@ import { requireCapability } from "@/lib/session";
 import RichField from "@/components/admin/RichField";
 import ImageField from "@/components/admin/ImageField";
 import PageHeader from "@/components/admin/PageHeader";
+import { SubmitButton } from "@/components/admin/SubmitButton";
 
 export const dynamic = "force-dynamic";
 
@@ -69,9 +70,17 @@ export default async function ListsPage() {
                       <div key={field.key}>
                         <label htmlFor={id}>{field.label}</label>
                         {field.kind === "rich" ? (
-                          <RichField name={field.key} defaultValue={val} />
+                          <RichField
+                            id={id}
+                            name={field.key}
+                            defaultValue={val}
+                          />
                         ) : field.kind === "image" ? (
-                          <ImageField name={field.key} defaultValue={val} />
+                          <ImageField
+                            id={id}
+                            name={field.key}
+                            defaultValue={val}
+                          />
                         ) : field.kind === "textarea" ||
                           field.kind === "links" ? (
                           <textarea
@@ -92,50 +101,56 @@ export default async function ListsPage() {
                     );
                   })}
                   <div className="ops">
-                    <button className="btn" type="submit">
+                    <SubmitButton className="btn" pendingLabel="Saving…">
                       Save
-                    </button>
+                    </SubmitButton>
                   </div>
                 </form>
                 <div className="ops">
                   <form action={moveListItem.bind(null, key, item.id, "up")}>
-                    <button
+                    <SubmitButton
                       className="btn ghost"
-                      type="submit"
                       disabled={i === 0}
                       aria-label="Move up"
                     >
                       ↑
-                    </button>
+                    </SubmitButton>
                   </form>
                   <form action={moveListItem.bind(null, key, item.id, "down")}>
-                    <button
+                    <SubmitButton
                       className="btn ghost"
-                      type="submit"
                       disabled={i === items.length - 1}
                       aria-label="Move down"
                     >
                       ↓
-                    </button>
+                    </SubmitButton>
                   </form>
                   <form action={deleteListItem.bind(null, key, item.id)}>
-                    <button className="btn ghost" type="submit">
+                    <SubmitButton
+                      className="btn ghost"
+                      pendingLabel="Deleting…"
+                      confirm="Delete this item? This updates the live site immediately."
+                    >
                       Delete
-                    </button>
+                    </SubmitButton>
                   </form>
                 </div>
               </div>
             ))}
             <div className="ops">
               <form action={addListItem.bind(null, key)}>
-                <button className="btn ghost" type="submit">
+                <SubmitButton className="btn ghost" pendingLabel="Adding…">
                   + Add item
-                </button>
+                </SubmitButton>
               </form>
               <form action={resetList.bind(null, key)}>
-                <button className="btn ghost" type="submit">
+                <SubmitButton
+                  className="btn ghost"
+                  pendingLabel="Resetting…"
+                  confirm={`Reset “${cfg.label}” to its default items? This overwrites the current list.`}
+                >
                   Reset list to defaults
-                </button>
+                </SubmitButton>
               </form>
             </div>
           </section>

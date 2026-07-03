@@ -34,9 +34,17 @@ export default function ResetPasswordForm({
           minLength={10}
           required
         />
-        {state.error && <p className="err">{state.error}</p>}
-        {state.ok && <p className="ok">{state.ok}</p>}
-        <div style={{ marginTop: "0.7rem" }}>
+        {state.error && (
+          <p className="err" role="alert">
+            {state.error}
+          </p>
+        )}
+        {state.ok && (
+          <p className="ok" role="status">
+            {state.ok}
+          </p>
+        )}
+        <div className="stack-sm">
           <button className="btn" type="submit" disabled={pending}>
             {pending ? "Saving…" : "Set new password"}
           </button>

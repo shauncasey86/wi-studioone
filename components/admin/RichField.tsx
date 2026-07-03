@@ -6,10 +6,12 @@ import { rich } from "@/lib/richtext";
 // A textarea for a rich field (*italic* / **bold** / [label](href)) with a live
 // preview rendered through the same parser the public site uses.
 export default function RichField({
+  id,
   name,
   defaultValue,
   rows = 2,
 }: {
+  id?: string;
   name: string;
   defaultValue: string;
   rows?: number;
@@ -18,6 +20,7 @@ export default function RichField({
   return (
     <div>
       <textarea
+        id={id}
         name={name}
         rows={rows}
         value={value}

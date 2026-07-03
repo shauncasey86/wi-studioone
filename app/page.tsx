@@ -8,17 +8,64 @@ import DiarySection from "@/components/sections/DiarySection";
 import Practical from "@/components/sections/Practical";
 import CtaStrip from "@/components/sections/CtaStrip";
 import Footer from "@/components/sections/Footer";
-import SiteEffects from "@/components/SiteEffects";
+import SiteEffects from "@/components/SiteEffectsClient";
 import TestModeBanner from "@/components/TestModeBanner";
 import { getSiteData } from "@/lib/site-data";
 
 // Rendered from the database at request time (content lives in Postgres now).
 export const dynamic = "force-dynamic";
 
+const pad = (n: number) => String(n).padStart(2, "0");
+
 export default async function Home() {
-  const { settings, map } = await getSiteData();
+  const { settings, map, contact, content, rateTiers } = await getSiteData();
+
+  const prices = rateTiers.map((t) => t.price).filter((p) => p > 0);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: "StudioONE",
+    description: content.meta?.description,
+    url: content.meta?.canonical || process.env.NEXT_PUBLIC_SITE_URL,
+    ...(contact.email ? { email: contact.email } : {}),
+    ...(contact.phone ? { telephone: contact.phone } : {}),
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Hull",
+      addressCountry: "GB",
+    },
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: map.lat,
+      longitude: map.lng,
+    },
+    openingHoursSpecification: {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+      ],
+      opens: `${pad(settings.openHour)}:00`,
+      closes: `${pad(settings.closeHour)}:00`,
+    },
+    ...(prices.length
+      ? {
+          priceRange: `£${Math.min(...prices)}–£${Math.max(...prices)}`,
+        }
+      : {}),
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* custom cursor — enhanced by SiteEffects on fine pointers */}
       <div className="cur" id="cur"></div>
       <div className="cur-ring" id="cur-ring"></div>

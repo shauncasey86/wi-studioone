@@ -5,6 +5,7 @@ import { roleLabel } from "@/lib/admin/permissions";
 import PageHeader from "@/components/admin/PageHeader";
 import CreateSubAdminForm from "@/components/admin/CreateSubAdminForm";
 import ResetPasswordForm from "@/components/admin/ResetPasswordForm";
+import { SubmitButton } from "@/components/admin/SubmitButton";
 
 export const dynamic = "force-dynamic";
 
@@ -72,9 +73,13 @@ export default async function TeamPage() {
                   <div className="admin-person-ops">
                     <ResetPasswordForm id={a.id} label={name} />
                     <form action={deleteSubAdmin.bind(null, a.id)}>
-                      <button className="btn ghost" type="submit">
+                      <SubmitButton
+                        className="btn ghost"
+                        pendingLabel="Removing…"
+                        confirm={`Remove ${name}'s access? They will no longer be able to sign in.`}
+                      >
                         Remove
-                      </button>
+                      </SubmitButton>
                     </form>
                   </div>
                 )}
@@ -84,7 +89,7 @@ export default async function TeamPage() {
         })}
       </ul>
       {subAdmins.length === 0 && (
-        <p className="hint" style={{ marginTop: "0.75rem" }}>
+        <p className="hint stack-sm">
           No sub-admins yet. Add one above to share day-to-day booking
           management.
         </p>

@@ -50,17 +50,17 @@ export default function CreateSubAdminForm() {
         </p>
 
         {state.error && (
-          <p className="err" style={{ marginTop: "0.8rem" }}>
+          <p className="err stack-sm" role="alert">
             {state.error}
           </p>
         )}
         {state.ok && (
-          <p className="ok" style={{ marginTop: "0.8rem" }}>
+          <p className="ok stack-sm" role="status">
             {state.ok}
           </p>
         )}
 
-        <div style={{ marginTop: "1rem" }}>
+        <div className="stack">
           <button className="btn" type="submit" disabled={pending}>
             {pending ? "Adding…" : "Add sub-admin"}
           </button>

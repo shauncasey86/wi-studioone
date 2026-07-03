@@ -9,6 +9,7 @@ import {
 import { getAvailabilityWindow } from "@/lib/booking/service";
 import { todayKey, addDays, isoOf } from "@/lib/booking/time";
 import PageHeader from "@/components/admin/PageHeader";
+import { SubmitButton } from "@/components/admin/SubmitButton";
 
 export const dynamic = "force-dynamic";
 
@@ -139,25 +140,39 @@ export default async function BookingsPage({
                 <div className="admin-booking-ops">
                   {(b.status === "PENDING" || b.status === "RESERVED") && (
                     <form action={confirmBooking.bind(null, b.id)}>
-                      <button className="btn" type="submit">
+                      <SubmitButton
+                        className="btn"
+                        pendingLabel="Confirming…"
+                        confirm={`Confirm this booking and email the door code to ${b.email}?`}
+                      >
                         Confirm &amp; email code
-                      </button>
+                      </SubmitButton>
                     </form>
                   )}
                   {b.status === "CONFIRMED" && (
                     <form action={resendDoorCode.bind(null, b.id)}>
-                      <button className="btn ghost" type="submit">
+                      <SubmitButton
+                        className="btn ghost"
+                        pendingLabel="Resending…"
+                        confirm={`Resend the door code email to ${b.email}?`}
+                      >
                         Resend code
-                      </button>
+                      </SubmitButton>
                     </form>
                   )}
                   {(b.status === "RESERVED" ||
                     b.status === "PENDING" ||
                     b.status === "CONFIRMED") && (
                     <form action={cancelBooking.bind(null, b.id)}>
-                      <button className="btn ghost" type="submit">
+                      <SubmitButton
+                        className="btn ghost"
+                        pendingLabel="Cancelling…"
+                        confirm={`Cancel this booking? This frees the slot${
+                          b.status === "CONFIRMED" ? "" : " and"
+                        } emails ${b.email} a cancellation.`}
+                      >
                         Cancel
-                      </button>
+                      </SubmitButton>
                     </form>
                   )}
                 </div>
