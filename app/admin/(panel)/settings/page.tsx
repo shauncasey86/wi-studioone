@@ -2,6 +2,7 @@ import { getSiteData } from "@/lib/site-data";
 import { saveSettings } from "@/lib/admin/actions";
 import { requireCapability } from "@/lib/session";
 import PageHeader from "@/components/admin/PageHeader";
+import { SubmitButton, SaveStatus } from "@/components/admin/SubmitButton";
 
 export const dynamic = "force-dynamic";
 
@@ -52,7 +53,7 @@ export default async function SettingsPage() {
             type="text"
             defaultValue={bacs.referencePrefix}
           />
-          <label className="row" style={{ marginTop: "0.9rem" }}>
+          <label className="row stack-sm">
             <input
               name="bacs.demo"
               type="checkbox"
@@ -129,7 +130,7 @@ export default async function SettingsPage() {
         <fieldset>
           <legend>Map pin</legend>
           <div className="row">
-            <div style={{ flex: 1 }}>
+            <div className="grow-1">
               <label htmlFor="map.lat">Latitude</label>
               <input
                 id="map.lat"
@@ -138,7 +139,7 @@ export default async function SettingsPage() {
                 defaultValue={String(map.lat)}
               />
             </div>
-            <div style={{ flex: 1 }}>
+            <div className="grow-1">
               <label htmlFor="map.lng">Longitude</label>
               <input
                 id="map.lng"
@@ -187,9 +188,12 @@ export default async function SettingsPage() {
           />
         </fieldset>
 
-        <button className="btn" type="submit">
-          Save settings
-        </button>
+        <div className="row">
+          <SubmitButton className="btn" pendingLabel="Saving…">
+            Save settings
+          </SubmitButton>
+          <SaveStatus />
+        </div>
       </form>
     </>
   );

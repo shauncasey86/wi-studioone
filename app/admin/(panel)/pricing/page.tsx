@@ -2,6 +2,7 @@ import { getSiteData } from "@/lib/site-data";
 import { savePricing } from "@/lib/admin/actions";
 import { requireCapability } from "@/lib/session";
 import PageHeader from "@/components/admin/PageHeader";
+import { SubmitButton, SaveStatus } from "@/components/admin/SubmitButton";
 
 export const dynamic = "force-dynamic";
 
@@ -46,9 +47,12 @@ export default async function PricingPage() {
           </div>
         </fieldset>
 
-        <button className="btn" type="submit">
-          Save rate tiers
-        </button>
+        <div className="row">
+          <SubmitButton className="btn" pendingLabel="Saving…">
+            Save rate tiers
+          </SubmitButton>
+          <SaveStatus />
+        </div>
       </form>
     </>
   );

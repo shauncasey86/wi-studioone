@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { fetchAvailability } from "@/lib/availability";
+import { fetchAvailabilityShared } from "@/lib/availability";
 import { getSunTimes } from "@/lib/suntimes";
 
 /**
@@ -36,6 +36,16 @@ export default function SiteEffects({
     let lenis: Lenis | null = null;
     let statusTimer: ReturnType<typeof setInterval> | null = null;
     const tickerFns: ((t: number) => void)[] = [];
+
+    // Signal that motion is on: the hero title + reveal targets are only pushed
+    // to their hidden "from" state once this class is set (see globals.css), so
+    // without JS / under reduced-motion the content is visible by default. A
+    // matching pre-paint script in app/layout.tsx sets it early to avoid a flash.
+    if (!reduce) document.documentElement.classList.add("anim-ready");
+
+    // All GSAP work runs inside this context so teardown is scoped to this
+    // component (ctx.revert) rather than a global killTweensOf("*").
+    const gsapCtx = gsap.context(() => {});
 
     /* ───────── Lenis ───────── */
     if (!reduce) {
@@ -167,28 +177,33 @@ export default function SiteEffects({
         rafIds.push(requestAnimationFrame(ringTick));
       };
       ringTick();
-      document.querySelectorAll("a,button,[data-cur]").forEach((el) => {
-        const node = el as HTMLElement;
-        el.addEventListener(
-          "mouseenter",
-          () => {
-            const l =
-              node.dataset.cur || (node.tagName === "BUTTON" ? "Tap" : "Open");
-            cur.setAttribute("data-label", l);
-            cur.classList.add("on");
-            ring.classList.add("on");
-          },
-          { signal },
-        );
-        el.addEventListener(
-          "mouseleave",
-          () => {
-            cur.classList.remove("on");
-            ring.classList.remove("on");
-          },
-          { signal },
-        );
-      });
+      // One delegated pair of listeners instead of two per element — O(1) in
+      // listener count, and it also covers diary cells rendered after mount.
+      const SEL = "a,button,[data-cur]";
+      document.addEventListener(
+        "mouseover",
+        (e) => {
+          const t = (e.target as HTMLElement)?.closest?.(SEL) as HTMLElement | null;
+          if (!t) return;
+          const l = t.dataset.cur || (t.tagName === "BUTTON" ? "Tap" : "Open");
+          cur.setAttribute("data-label", l);
+          cur.classList.add("on");
+          ring.classList.add("on");
+        },
+        { signal },
+      );
+      document.addEventListener(
+        "mouseout",
+        (e) => {
+          const t = (e.target as HTMLElement)?.closest?.(SEL) as HTMLElement | null;
+          if (!t) return;
+          const to = (e as MouseEvent).relatedTarget as HTMLElement | null;
+          if (to && to.closest?.(SEL)) return;
+          cur.classList.remove("on");
+          ring.classList.remove("on");
+        },
+        { signal },
+      );
     }
 
     /* ════ DAY-ARC — sundial of the open day (live opening hours) ════ */
@@ -396,25 +411,27 @@ export default function SiteEffects({
         placeSun(nowF);
         setElapsed(nowF);
       } else {
-        const st = { t: OPEN };
-        gsap.to(st, {
-          t: nowF,
-          duration: 1.7,
-          delay: 0.5,
-          ease: "power2.out",
-          onUpdate: () => {
-            placeSun(st.t);
-            setElapsed(st.t);
-          },
-        });
-        gsap.to(halo, {
-          attr: { r: 24 },
-          opacity: 0.12,
-          duration: 2.4,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-          delay: 2.2,
+        gsapCtx.add(() => {
+          const st = { t: OPEN };
+          gsap.to(st, {
+            t: nowF,
+            duration: 1.7,
+            delay: 0.5,
+            ease: "power2.out",
+            onUpdate: () => {
+              placeSun(st.t);
+              setElapsed(st.t);
+            },
+          });
+          gsap.to(halo, {
+            attr: { r: 24 },
+            opacity: 0.12,
+            duration: 2.4,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+            delay: 2.2,
+          });
         });
       }
     };
@@ -451,6 +468,7 @@ export default function SiteEffects({
 
     /* ════ GSAP cinematic reveals ════ */
     if (!reduce) {
+      gsapCtx.add(() => {
       gsap.registerPlugin(ScrollTrigger);
 
       const heroTl = gsap.timeline({ delay: 0.15 });
@@ -560,6 +578,7 @@ export default function SiteEffects({
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => ScrollTrigger.refresh());
       }
+      });
     } else {
       document
         .querySelectorAll<HTMLElement>(".hero-title .row > span")
@@ -573,8 +592,8 @@ export default function SiteEffects({
         .forEach((w) => w.classList.add("on"));
     }
 
-    /* ════ one fetch feeds the day-arc (the diary fetches its own copy) ════ */
-    fetchAvailability()
+    /* ════ one fetch feeds the day-arc + the diary (shared/deduped) ════ */
+    fetchAvailabilityShared()
       .then((data) => {
         const todayBookings = data && data[0] ? data[0] : [];
         try {
@@ -592,8 +611,8 @@ export default function SiteEffects({
       rafIds.forEach((id) => cancelAnimationFrame(id));
       if (statusTimer) clearInterval(statusTimer);
       tickerFns.forEach((fn) => gsap.ticker.remove(fn));
-      ScrollTrigger.getAll().forEach((st) => st.kill());
-      gsap.killTweensOf("*");
+      // revert only the tweens + ScrollTriggers this component created
+      gsapCtx.revert();
       if (lenis) lenis.destroy();
       document.documentElement.classList.remove("cur-live");
     };

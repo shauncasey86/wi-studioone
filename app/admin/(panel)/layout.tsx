@@ -6,6 +6,9 @@ import AdminNav, { type NavGroup } from "@/components/admin/AdminNav";
 
 export const dynamic = "force-dynamic";
 
+// The admin panel is private — never index it (belt-and-braces with robots.txt).
+export const metadata = { robots: { index: false, follow: false } };
+
 // The nav, expressed once as capability-tagged items. The layout filters it by
 // the signed-in role so a sub-admin simply never sees owner-only sections.
 const NAV: {
