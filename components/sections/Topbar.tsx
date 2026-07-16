@@ -8,7 +8,12 @@ export default async function Topbar() {
   const { brand } = content;
   const status = `Open · ${pad(settings.openHour)}:00–${pad(settings.closeHour)}:00`;
   const logo = brand.logoUrl?.trim();
+  const logoPinned = brand.logoUrlPinned?.trim();
   const logoHeight = brand.logoHeight?.trim();
+  const logoAlt = brand.logoAlt?.trim() || "StudioONE";
+  const logoStyle = logoHeight
+    ? ({ "--logo-h": `${logoHeight}px` } as React.CSSProperties)
+    : undefined;
   // Drop nav links that point at a section the owner has parked, so the nav
   // always matches what's actually on the page.
   const dropped = hiddenAnchors(settings.sectionsHidden);
@@ -17,19 +22,34 @@ export default async function Topbar() {
   return (
     <header className="bar" role="banner">
       <div className="frame">
-        <a className="mark" href="#top" aria-label="StudioONE — home">
+        <a
+          className="mark"
+          href="#top"
+          aria-label="StudioONE — home"
+          data-haspin={logo && logoPinned ? "" : undefined}
+        >
           {logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              className="mark-logo"
-              src={logo}
-              alt={brand.logoAlt?.trim() || "StudioONE"}
-              style={
-                logoHeight
-                  ? ({ "--logo-h": `${logoHeight}px` } as React.CSSProperties)
-                  : undefined
-              }
-            />
+            <>
+              {/* light version — over the dark hero; also used in the footer */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                className="mark-logo mark-logo--top"
+                src={logo}
+                alt={logoAlt}
+                style={logoStyle}
+              />
+              {logoPinned && (
+                // dark version — shown once the header pins onto the pale bar
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  className="mark-logo mark-logo--pin"
+                  src={logoPinned}
+                  alt=""
+                  aria-hidden="true"
+                  style={logoStyle}
+                />
+              )}
+            </>
           ) : (
             <>
               {brand.lead}
