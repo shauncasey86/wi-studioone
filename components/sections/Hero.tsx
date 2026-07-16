@@ -9,8 +9,36 @@ export default async function Hero() {
   const openLabel = `${pad(settings.openHour)}:00`;
   const closeLabel = `${pad(settings.closeHour)}:00`;
 
+  // Optional full-width photo behind the translucent colour wash. bgOverlay is
+  // 0–100 (wash opacity); we clamp it to a 0–1 fraction for the CSS var.
+  const bgImage = hero.bgImage?.trim();
+  const overlay = (() => {
+    const n = Number(hero.bgOverlay?.trim());
+    return Number.isFinite(n) && hero.bgOverlay?.trim()
+      ? Math.min(1, Math.max(0, n / 100))
+      : undefined;
+  })();
+  const heroStyle =
+    overlay !== undefined
+      ? ({ "--hero-overlay": String(overlay) } as React.CSSProperties)
+      : undefined;
+
   return (
-    <section className="hero" aria-labelledby="hero-title">
+    <section
+      className="hero"
+      aria-labelledby="hero-title"
+      data-bg={bgImage ? "" : undefined}
+      style={heroStyle}
+    >
+      {bgImage && (
+        <div
+          className="hero-bg"
+          aria-hidden="true"
+          style={{
+            backgroundImage: `url("${bgImage.replace(/["\\\n\r]/g, "")}")`,
+          }}
+        />
+      )}
       <div className="hero-inner">
         <div className="frame">
           <div className="hero-grid">

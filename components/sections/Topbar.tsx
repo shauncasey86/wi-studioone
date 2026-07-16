@@ -1,5 +1,5 @@
 import { getSiteData } from "@/lib/site-data";
-import { hiddenAnchors } from "@/lib/admin/sections";
+import { hiddenAnchors, anchorRank } from "@/lib/admin/sections";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -14,10 +14,13 @@ export default async function Topbar() {
   const logoStyle = logoHeight
     ? ({ "--logo-h": `${logoHeight}px` } as React.CSSProperties)
     : undefined;
-  // Drop nav links that point at a section the owner has parked, so the nav
-  // always matches what's actually on the page.
+  // Drop nav links that point at a parked section, and order the rest by where
+  // their section sits on the page, so the nav always matches the page. Unknown
+  // anchors (custom links) keep their saved order at the end (stable sort).
   const dropped = hiddenAnchors(settings.sectionsHidden);
-  const nav = navItems.filter((n) => !dropped.has(n.anchor));
+  const nav = navItems
+    .filter((n) => !dropped.has(n.anchor))
+    .sort((a, b) => anchorRank(a.anchor) - anchorRank(b.anchor));
 
   return (
     <header className="bar" role="banner">

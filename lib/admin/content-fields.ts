@@ -52,6 +52,17 @@ export const CONTENT_GROUPS: Group[] = [
         kind: "lines",
       },
       { path: "hero.sub", label: "Sub paragraph", kind: "textarea" },
+      {
+        path: "hero.bgImage",
+        label: "Background image — full-width, sits behind the colour wash",
+        kind: "image",
+      },
+      {
+        path: "hero.bgOverlay",
+        label:
+          "Colour wash strength 0–100 (higher = less photo shows through; blank = default 60)",
+        kind: "text",
+      },
       { path: "hero.price.amount", label: "Price amount", kind: "text" },
       { path: "hero.price.unit", label: "Price unit", kind: "text" },
       { path: "hero.price.fine", label: "Price fine line", kind: "text" },

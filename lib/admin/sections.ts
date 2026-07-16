@@ -75,3 +75,22 @@ export function hiddenAnchors(
   }
   return set;
 }
+
+// Anchors in the order their sections appear in app/page.tsx (including the
+// always-on hero + diary), so the topbar nav can be sorted to always match the
+// page — the diary (#book) comes before "before you book" (#terms/#care).
+export const PAGE_ANCHOR_ORDER: readonly string[] = [
+  "#top", // hero
+  "#days", // §02 Days
+  "#room", // room statement
+  "#book", // the diary — booking calendar
+  "#terms", // §05 Before you book — section top
+  "#care", // §05 Before you book — changeover / upkeep
+  "#room-facts",
+];
+
+// A nav item's rank for page-order sorting; unknown anchors sort to the end.
+export function anchorRank(anchor: string): number {
+  const i = PAGE_ANCHOR_ORDER.indexOf(anchor);
+  return i === -1 ? Number.MAX_SAFE_INTEGER : i;
+}
