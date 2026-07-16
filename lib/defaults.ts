@@ -106,7 +106,7 @@ export const defaultContent = {
   },
   footer: {
     lede: "A ground-floor room in Sutton Village, Hull. Let by the hour, every day.",
-    bottom: ["StudioONE · HU7 · 2026", "Built for the room, not the brief"],
+    bottom: ["StudioONE · HU7 · 2026"],
   },
 };
 
