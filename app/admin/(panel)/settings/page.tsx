@@ -1,7 +1,9 @@
 import { getSiteData } from "@/lib/site-data";
-import { saveSettings } from "@/lib/admin/actions";
+import { saveSettings, cleanupUnusedMedia } from "@/lib/admin/actions";
 import { requireCapability } from "@/lib/session";
 import { TOGGLEABLE_SECTIONS, isSectionHidden } from "@/lib/admin/sections";
+import { findUnusedMedia } from "@/lib/admin/media";
+import { activeBackend } from "@/lib/storage";
 import PageHeader from "@/components/admin/PageHeader";
 import { SubmitButton, SaveStatus } from "@/components/admin/SubmitButton";
 
@@ -10,6 +12,9 @@ export const dynamic = "force-dynamic";
 export default async function SettingsPage() {
   await requireCapability("settings");
   const { settings, bacs, contact, map } = await getSiteData();
+  const unusedMedia = await findUnusedMedia();
+  const store =
+    activeBackend() === "r2" ? "Cloudflare R2" : "the upload volume";
 
   return (
     <>
@@ -224,6 +229,35 @@ export default async function SettingsPage() {
           <SaveStatus />
         </div>
       </form>
+
+      <section aria-labelledby="media-h">
+        <h2 id="media-h">Stored images</h2>
+        <div className="admin-panel">
+          <p className="admin-lede">
+            Removing or replacing an image clears it from the site but leaves
+            the file in storage ({store}).{" "}
+            {unusedMedia.length > 0
+              ? `${unusedMedia.length} uploaded image${
+                  unusedMedia.length === 1 ? " is" : "s are"
+                } no longer used anywhere — delete to reclaim the space.`
+              : "Every uploaded image is currently in use."}
+          </p>
+          {unusedMedia.length > 0 && (
+            <form action={cleanupUnusedMedia}>
+              <SubmitButton
+                className="ghost"
+                pendingLabel="Deleting…"
+                confirm={`Permanently delete ${unusedMedia.length} unused image${
+                  unusedMedia.length === 1 ? "" : "s"
+                } from storage? This cannot be undone. Images still used on the site are never touched.`}
+              >
+                Delete {unusedMedia.length} unused image
+                {unusedMedia.length === 1 ? "" : "s"}
+              </SubmitButton>
+            </form>
+          )}
+        </div>
+      </section>
     </>
   );
 }

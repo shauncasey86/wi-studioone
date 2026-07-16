@@ -15,7 +15,12 @@ import {
 import { ALL_FIELDS, setPath } from "@/lib/admin/content-fields";
 import { LISTS } from "@/lib/admin/lists-config";
 import { TOGGLEABLE_SECTIONS } from "@/lib/admin/sections";
-import { save as saveMedia, isAllowedImage } from "@/lib/storage";
+import { findUnusedMedia } from "@/lib/admin/media";
+import {
+  save as saveMedia,
+  remove as removeMedia,
+  isAllowedImage,
+} from "@/lib/storage";
 
 function revalidateSite() {
   revalidatePath("/");
@@ -307,4 +312,22 @@ export async function uploadMedia(
     data: { key, url, alt: String(formData.get("alt") || "") || null },
   });
   return { url };
+}
+
+// Reclaim storage: delete every uploaded image the site no longer references
+// (removed or replaced), from the active backend and the MediaAsset table. The
+// DB record is dropped only after the file is gone, so a storage error just
+// leaves that one for the next run instead of orphaning the record.
+export async function cleanupUnusedMedia() {
+  await requireCapability("settings");
+  const unused = await findUnusedMedia();
+  for (const m of unused) {
+    try {
+      await removeMedia(m.key);
+      await prisma.mediaAsset.delete({ where: { id: m.id } });
+    } catch {
+      // storage delete failed — leave it recorded and retry on the next sweep
+    }
+  }
+  revalidatePath("/admin/settings");
 }
