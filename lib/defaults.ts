@@ -13,7 +13,7 @@ export const defaultContent = {
     title:
       "StudioONE — one studio in Hull, booked by the hour. Sutton Village.",
     description:
-      "StudioONE — a bare, daylit studio in Sutton Village, Hull. £45 the first hour, less for each after, one-hour minimum. Pay by bank transfer; your door code arrives by email once it clears. For shoots, classes, dinners, workshops and quiet days.",
+      "StudioONE — a bare, daylit studio in Sutton Village, Hull. £45 the first hour, less for each after, one-hour minimum. Pay by bank transfer; your door code arrives by email once it clears. For classes, parties, baby showers, photo shoots and quiet days.",
     canonical: "https://studioone.room/",
     ogTitle: "StudioONE — a room in Hull, kept by the hour",
     ogDescription:
@@ -26,7 +26,13 @@ export const defaultContent = {
       "A bare, daylit room in Sutton Village, Hull. £45 the first hour, less for each after, one-hour minimum. Code by email once payment clears.",
     themeColor: "#221a13",
   },
-  brand: { lead: "Studio", mark: "ONE", logoUrl: "", logoAlt: "" },
+  brand: {
+    lead: "Studio",
+    mark: "ONE",
+    logoUrl: "",
+    logoAlt: "",
+    logoHeight: "",
+  },
   hero: {
     titleLines: ["A room", "kept by", "the *hour.*"],
     sub: "Forty square metres, bare and daylit. Booked by the hour, up to eight at a time. Pay by transfer; the door code lands by email once it clears.",
@@ -40,7 +46,7 @@ export const defaultContent = {
   manifesto: {
     cnum: "01 — One room, on purpose",
     clede:
-      "A class at seven in the morning. A birthday dinner that night. Same plaster, same floor, same room. Pay by transfer; the code arrives by email once it clears.",
+      "A class at seven in the morning. A baby shower that afternoon. Same plaster, same floor, same room. Pay by transfer; the code arrives by email once it clears.",
     pullWords: [
       "One",
       "room.",
@@ -57,7 +63,7 @@ export const defaultContent = {
       "Big",
       "enough",
       "to",
-      "*sit ten for dinner.*",
+      "*host a party for ten.*",
     ],
   },
   days: {
@@ -157,17 +163,22 @@ export const defaultManifestoFoots = [
 
 export const defaultKinds = [
   {
-    kicker: "Dinners",
-    line: "A long table for ten — candles, takeaway from up the road, the kettle on as you *arrive.*",
-    timeTag: "Fri · evening",
-  },
-  {
     kicker: "Classes",
     line: "Twelve mats, two hours, morning light through the two tall *sashes.*",
     timeTag: "Tue · 07:00",
   },
   {
-    kicker: "Shoots",
+    kicker: "Parties",
+    line: "A long table for ten — candles, cake, music low, the kettle on as guests *arrive.*",
+    timeTag: "Fri · evening",
+  },
+  {
+    kicker: "Baby showers",
+    line: "Chairs in a circle, the good light, room for the cake table and the *gifts.*",
+    timeTag: "Sun · afternoon",
+  },
+  {
+    kicker: "Photo shoots",
     line: "North-east light, and nothing in the frame to *edit out.*",
     timeTag: "Wed · daytime",
   },
@@ -175,11 +186,6 @@ export const defaultKinds = [
     kicker: "Quiet days",
     line: "A laptop, the kettle, the door shut — warmer than the *library.*",
     timeTag: "Thu · 09:00",
-  },
-  {
-    kicker: "Workshops",
-    line: "Eight wheels, plenty of clay, a big sink, then a clean *reset.*",
-    timeTag: "Sat · daytime",
   },
 ];
 

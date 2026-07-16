@@ -920,13 +920,26 @@ a.admin-stat:hover {
 }
 .admin-person {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 1rem;
   border: var(--rule);
   background: var(--paper-3);
   padding: 1.1rem 1.3rem;
+}
+.admin-person-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.admin-person-access-note {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: var(--moss);
+  border-top: var(--rule-soft);
+  padding-top: 0.9rem;
 }
 .admin-person-id {
   display: flex;
@@ -984,6 +997,166 @@ a.admin-stat:hover {
   border: var(--rule);
   background: var(--paper);
   min-width: min(20rem, 70vw);
+}
+
+/* capability / section checklists (team access, front-page sections) */
+.admin-caplist {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.35rem 1.2rem;
+  margin-top: 0.5rem;
+}
+.admin-caplist--wide {
+  grid-template-columns: 1fr;
+}
+.admin-caplist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.5rem 0.2rem;
+  font-family: var(--serif);
+  font-size: 1rem;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--ink);
+  cursor: pointer;
+}
+.admin-caplist-item input[type="checkbox"] {
+  margin-top: 0.15rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+}
+.admin-caplist-label {
+  display: block;
+}
+.admin-caplist-blurb {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+  color: var(--moss);
+  margin-top: 0.15rem;
+}
+
+/* front-desk door code panel */
+.admin-doorcode-current {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  margin-bottom: 0.4rem;
+}
+.admin-doorcode-label {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--moss);
+}
+.admin-doorcode-value {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 2.2rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--clay-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+/* content editor: jump nav + collapsible sections */
+.admin-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.6rem;
+}
+.admin-jump a {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid rgba(20, 17, 11, 0.35);
+  color: var(--moss);
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+.admin-jump a:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+  background: var(--paper-3);
+}
+.admin-section {
+  border: var(--rule);
+  background: var(--paper-3);
+  margin: 0 0 0.7rem;
+  scroll-margin-top: 1rem;
+}
+.admin-section > summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.3rem;
+  cursor: pointer;
+  list-style: none;
+}
+.admin-section > summary::-webkit-details-marker {
+  display: none;
+}
+.admin-section > summary::before {
+  content: "＋";
+  font-family: var(--mono);
+  color: var(--clay);
+  margin-right: 0.6rem;
+}
+.admin-section[open] > summary::before {
+  content: "−";
+}
+.admin-section > summary:hover {
+  background: rgba(20, 17, 11, 0.03);
+}
+.admin-section > summary:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.admin-section-title {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-variation-settings: "opsz" 30;
+  flex: 1;
+}
+.admin-section-count {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--moss);
+  flex: none;
+}
+.admin-section-body {
+  padding: 0 1.3rem 1.4rem;
+  border-top: var(--rule-soft);
+}
+.admin-section-body > div:first-child > label:first-child {
+  margin-top: 1rem;
+}
+/* keep the primary save action reachable without scrolling the whole form */
+.admin-savebar {
+  position: sticky;
+  bottom: 0;
+  margin-top: 1.2rem;
+  padding: 0.9rem 0;
+  background: linear-gradient(
+    180deg,
+    rgba(236, 228, 211, 0) 0%,
+    var(--paper) 34%
+  );
 }
 
 /* ─────────── login (echoes the hero: umber ground, marigold accent) ── */

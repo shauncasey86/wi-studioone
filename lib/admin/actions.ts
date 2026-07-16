@@ -14,6 +14,7 @@ import {
 } from "@/lib/content";
 import { ALL_FIELDS, setPath } from "@/lib/admin/content-fields";
 import { LISTS } from "@/lib/admin/lists-config";
+import { TOGGLEABLE_SECTIONS } from "@/lib/admin/sections";
 import { save as saveMedia, isAllowedImage } from "@/lib/storage";
 
 function revalidateSite() {
@@ -111,6 +112,12 @@ export async function saveSettings(formData: FormData) {
     .map((e) => e.trim())
     .filter(Boolean);
 
+  // Front-page section visibility: a section is hidden when its "show" box is
+  // unticked. Only keys from the registry are ever stored.
+  const sectionsHidden = TOGGLEABLE_SECTIONS.filter(
+    (sec) => formData.get(`show.${sec.key}`) !== "on",
+  ).map((sec) => sec.key);
+
   await prisma.siteSettings.update({
     where: { id: 1 },
     data: {
@@ -121,9 +128,26 @@ export async function saveSettings(formData: FormData) {
       doorCodeNote: s("doorCodeNote") || null,
       fromEmail: s("fromEmail"),
       studioEmails,
+      sectionsHidden,
     },
   });
   revalidateSite();
+  revalidatePath("/admin/settings");
+}
+
+// ── door code (front-desk quick-set) — changes regularly, so the people who run
+// the diary (bookings capability) can update it straight from the dashboard. ──
+export async function saveDoorCode(formData: FormData) {
+  await requireCapability("bookings");
+  const doorCode = String(formData.get("doorCode") ?? "").trim();
+  const doorCodeNote = String(formData.get("doorCodeNote") ?? "").trim();
+  await prisma.siteSettings.update({
+    where: { id: 1 },
+    data: { doorCode, doorCodeNote: doorCodeNote || null },
+  });
+  // Not on the public site (it only ships in confirmation emails), so no need to
+  // revalidate "/".
+  revalidatePath("/admin");
   revalidatePath("/admin/settings");
 }
 

@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin, sessionRole } from "@/lib/session";
-import { can } from "@/lib/admin/permissions";
+import { requireAdmin, sessionCapabilities } from "@/lib/session";
 import { enterTestMode, exitTestMode } from "@/lib/admin/testmode";
 import { resetEverything } from "@/lib/admin/reset";
+import { saveDoorCode } from "@/lib/admin/actions";
 import { todayKey, addDays, isoOf } from "@/lib/booking/time";
 import PageHeader from "@/components/admin/PageHeader";
-import { SubmitButton } from "@/components/admin/SubmitButton";
+import { SubmitButton, SaveStatus } from "@/components/admin/SubmitButton";
 
 export const dynamic = "force-dynamic";
 
@@ -14,11 +14,9 @@ function hh(h: number) {
   return String(h).padStart(2, "0") + ":00";
 }
 
-type QuickLink = { href: string; label: string; hint: string };
-
 export default async function Dashboard() {
   const session = await requireAdmin();
-  const role = sessionRole(session);
+  const caps = await sessionCapabilities(session);
   const today = todayKey();
   const weekEnd = addDays(today, 7);
 
@@ -37,50 +35,17 @@ export default async function Dashboard() {
       }),
       prisma.siteSettings.findUniqueOrThrow({
         where: { id: 1 },
-        select: { testMode: true, testStartedAt: true },
+        select: {
+          testMode: true,
+          testStartedAt: true,
+          doorCode: true,
+          doorCodeNote: true,
+        },
       }),
     ]);
 
-  const canBookings = can(role, "bookings");
-  const canTest = can(role, "testmode");
-
-  const quickLinks: QuickLink[] = [
-    canBookings && {
-      href: "/admin/bookings",
-      label: "Bookings",
-      hint: "Confirm, cancel, resend the door code",
-    },
-    can(role, "hours") && {
-      href: "/admin/hours",
-      label: "Opening hours",
-      hint: "Open/close times and booking rules",
-    },
-    canBookings && {
-      href: "/admin/blocks",
-      label: "Blocks & holds",
-      hint: "One-off and recurring closures",
-    },
-    can(role, "content") && {
-      href: "/admin/content",
-      label: "Content",
-      hint: "Every word the public site renders",
-    },
-    can(role, "pricing") && {
-      href: "/admin/pricing",
-      label: "Pricing",
-      hint: "Rate tiers per booking length",
-    },
-    can(role, "settings") && {
-      href: "/admin/settings",
-      label: "Settings",
-      hint: "BACS, door code, map, alerts",
-    },
-    can(role, "team") && {
-      href: "/admin/team",
-      label: "Team",
-      hint: "Add or remove sub-admins",
-    },
-  ].filter((x): x is QuickLink => Boolean(x));
+  const canBookings = caps.has("bookings");
+  const canTest = caps.has("testmode");
 
   return (
     <>
@@ -130,6 +95,55 @@ export default async function Dashboard() {
       )}
 
       {canBookings && (
+        <section aria-labelledby="door-h">
+          <h2 id="door-h">Door code</h2>
+          <div className="admin-panel">
+            <form action={saveDoorCode}>
+              <p className="admin-doorcode-current">
+                <span className="admin-doorcode-label">Live code</span>
+                <span className="admin-doorcode-value">
+                  {settings.doorCode || "—"}
+                </span>
+              </p>
+              <div className="admin-grid">
+                <div>
+                  <label htmlFor="doorCode">Set a new code</label>
+                  <input
+                    id="doorCode"
+                    name="doorCode"
+                    type="text"
+                    defaultValue={settings.doorCode}
+                    autoComplete="off"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="doorCodeNote">Note (optional)</label>
+                  <input
+                    id="doorCodeNote"
+                    name="doorCodeNote"
+                    type="text"
+                    defaultValue={settings.doorCodeNote ?? ""}
+                    autoComplete="off"
+                  />
+                </div>
+              </div>
+              <p className="hint">
+                Changes regularly, so it lives here on the front desk. Guests
+                only ever get it when you confirm a paid booking — it&apos;s
+                never shown publicly.
+              </p>
+              <div className="row stack">
+                <SubmitButton className="btn" pendingLabel="Saving…">
+                  Save door code
+                </SubmitButton>
+                <SaveStatus />
+              </div>
+            </form>
+          </div>
+        </section>
+      )}
+
+      {canBookings && (
         <section aria-labelledby="today-h">
           <h2 id="today-h">Today at the studio</h2>
           {todaySessions.length === 0 ? (
@@ -151,18 +165,6 @@ export default async function Dashboard() {
           )}
         </section>
       )}
-
-      <section aria-labelledby="jump-h">
-        <h2 id="jump-h">Jump to</h2>
-        <div className="admin-cards">
-          {quickLinks.map((l) => (
-            <Link key={l.href} href={l.href} className="admin-card">
-              <span className="admin-card-title">{l.label}</span>
-              <span className="admin-card-hint">{l.hint}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
 
       {canTest && (
         <section aria-labelledby="test-h">

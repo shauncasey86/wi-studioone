@@ -17,6 +17,13 @@ export default async function Footer() {
                   className="mark-logo"
                   src={brand.logoUrl.trim()}
                   alt={brand.logoAlt?.trim() || "StudioONE"}
+                  style={
+                    brand.logoHeight?.trim()
+                      ? ({
+                          "--logo-h": `${brand.logoHeight.trim()}px`,
+                        } as React.CSSProperties)
+                      : undefined
+                  }
                 />
               ) : (
                 <>

@@ -1,7 +1,7 @@
 import "../admin.css";
-import { requireAdmin, sessionRole } from "@/lib/session";
+import { requireAdmin, sessionRole, sessionCapabilities } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
-import { can, roleLabel, type Capability } from "@/lib/admin/permissions";
+import { roleLabel, type Capability } from "@/lib/admin/permissions";
 import AdminNav, { type NavGroup } from "@/components/admin/AdminNav";
 
 export const dynamic = "force-dynamic";
@@ -49,6 +49,7 @@ export default async function PanelLayout({
 }) {
   const session = await requireAdmin();
   const role = sessionRole(session);
+  const caps = await sessionCapabilities(session);
 
   const [settings, user] = await Promise.all([
     prisma.siteSettings.findUnique({
@@ -66,7 +67,7 @@ export default async function PanelLayout({
   const groups: NavGroup[] = NAV.map((g) => ({
     title: g.title,
     items: g.items
-      .filter((i) => !i.cap || can(role, i.cap))
+      .filter((i) => !i.cap || caps.has(i.cap))
       .map(({ href, label }) => ({ href, label })),
   })).filter((g) => g.items.length > 0);
 
