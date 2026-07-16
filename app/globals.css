@@ -156,6 +156,13 @@ body::before{
 .mark-logo{ height:var(--logo-h,2.75rem); width:auto; max-width:min(58vw,320px); object-fit:contain; transition:height .4s ease; }
 .bar.pin .mark-logo{ height:calc(var(--logo-h,2.75rem) * .82); }
 .foot .mark-logo{ height:calc(var(--logo-h,2.75rem) * 1.25); }
+/* two-tone header: a text wordmark recolours on scroll, but an image can't — so
+   an image logo uses a light version on the dark hero (and footer) and an
+   optional dark version once the header pins onto the pale bar. With no dark
+   version uploaded, the light one stays up (data-haspin gates the swap). */
+.mark-logo--pin{ display:none; }
+.bar.pin .mark-logo--pin{ display:inline; }
+.bar.pin .mark[data-haspin] .mark-logo--top{ display:none; }
 .bar nav{ display:flex; gap:2.2rem; }
 .bar nav a{ position:relative; padding:.5rem 0; }
 .bar nav a::after{

@@ -38,8 +38,13 @@ export const contentSchema = z
         mark: z.string(),
         // Optional site-wide logo (PNG/SVG). When set it replaces the text
         // wordmark in the topbar + footer. Optional so pre-existing content
-        // (seeded before the logo field existed) still validates.
+        // (seeded before the logo field existed) still validates. `logoUrl` is
+        // the version for dark backgrounds (the hero-height header + footer);
+        // `logoUrlPinned` is the optional dark version shown once the header
+        // pins onto the pale bar on scroll (a plain image can't recolour like
+        // the text wordmark does).
         logoUrl: z.string().optional(),
+        logoUrlPinned: z.string().optional(),
         logoAlt: z.string().optional(),
         // Optional header logo height in px (drives --logo-h). Square (1:1)
         // logos look small at the default; bump this to give them presence.

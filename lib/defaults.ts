@@ -30,6 +30,7 @@ export const defaultContent = {
     lead: "Studio",
     mark: "ONE",
     logoUrl: "",
+    logoUrlPinned: "",
     logoAlt: "",
     logoHeight: "",
   },

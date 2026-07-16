@@ -19,7 +19,14 @@ export const CONTENT_GROUPS: Group[] = [
       { path: "brand.mark", label: "Mark (e.g. ONE)", kind: "text" },
       {
         path: "brand.logoUrl",
-        label: "Logo (PNG/SVG — replaces the text wordmark when set)",
+        label:
+          "Logo on dark — top of the page & footer (PNG/SVG; replaces the wordmark)",
+        kind: "image",
+      },
+      {
+        path: "brand.logoUrlPinned",
+        label:
+          "Logo on light — the pale header after you scroll (optional dark version)",
         kind: "image",
       },
       {
