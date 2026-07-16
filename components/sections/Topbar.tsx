@@ -1,4 +1,5 @@
 import { getSiteData } from "@/lib/site-data";
+import { hiddenAnchors } from "@/lib/admin/sections";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -7,6 +8,11 @@ export default async function Topbar() {
   const { brand } = content;
   const status = `Open · ${pad(settings.openHour)}:00–${pad(settings.closeHour)}:00`;
   const logo = brand.logoUrl?.trim();
+  const logoHeight = brand.logoHeight?.trim();
+  // Drop nav links that point at a section the owner has parked, so the nav
+  // always matches what's actually on the page.
+  const dropped = hiddenAnchors(settings.sectionsHidden);
+  const nav = navItems.filter((n) => !dropped.has(n.anchor));
 
   return (
     <header className="bar" role="banner">
@@ -18,6 +24,11 @@ export default async function Topbar() {
               className="mark-logo"
               src={logo}
               alt={brand.logoAlt?.trim() || "StudioONE"}
+              style={
+                logoHeight
+                  ? ({ "--logo-h": `${logoHeight}px` } as React.CSSProperties)
+                  : undefined
+              }
             />
           ) : (
             <>
@@ -27,7 +38,7 @@ export default async function Topbar() {
           )}
         </a>
         <nav id="primary-nav" aria-label="Primary">
-          {navItems.map((n) => (
+          {nav.map((n) => (
             <a key={n.id} href={n.anchor} data-cur={n.cur ?? undefined}>
               {n.label}
             </a>

@@ -150,10 +150,12 @@ body::before{
   font-family:var(--mono); font-weight:700; font-size:.34em; letter-spacing:.04em;
   color:var(--marigold); transform:translateY(.15em);
 }
-/* site-wide logo — replaces the wordmark when one is uploaded */
-.mark-logo{ height:2rem; width:auto; max-width:min(58vw,320px); object-fit:contain; transition:height .4s ease; }
-.bar.pin .mark-logo{ height:1.7rem; }
-.foot .mark-logo{ height:2.4rem; }
+/* site-wide logo — replaces the wordmark when one is uploaded. Height is driven
+   by --logo-h (set per-logo from the admin, default below) so square (1:1)
+   marks read at a sensible size rather than the tiny wordmark cap-height. */
+.mark-logo{ height:var(--logo-h,2.75rem); width:auto; max-width:min(58vw,320px); object-fit:contain; transition:height .4s ease; }
+.bar.pin .mark-logo{ height:calc(var(--logo-h,2.75rem) * .82); }
+.foot .mark-logo{ height:calc(var(--logo-h,2.75rem) * 1.25); }
 .bar nav{ display:flex; gap:2.2rem; }
 .bar nav a{ position:relative; padding:.5rem 0; }
 .bar nav a::after{

@@ -76,6 +76,9 @@ async function main() {
         doorCodeNote: "Rolled over at each changeover.",
         studioEmails: ["hello@studioone.room"],
         fromEmail: "hello@studioone.room",
+        // §02 "Five kinds of day" ships parked — its content is kept and it can
+        // be turned back on from the admin settings.
+        sectionsHidden: ["days"],
       },
       update: {
         content: content as unknown as Prisma.InputJsonValue,

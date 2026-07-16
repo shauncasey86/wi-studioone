@@ -27,6 +27,12 @@ export const CONTENT_GROUPS: Group[] = [
         label: "Logo alt text",
         kind: "text",
       },
+      {
+        path: "brand.logoHeight",
+        label:
+          "Logo height in px (square logos look small — try 44–64; blank = default)",
+        kind: "text",
+      },
     ],
   },
   {

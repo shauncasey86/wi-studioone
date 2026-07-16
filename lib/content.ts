@@ -41,6 +41,9 @@ export const contentSchema = z
         // (seeded before the logo field existed) still validates.
         logoUrl: z.string().optional(),
         logoAlt: z.string().optional(),
+        // Optional header logo height in px (drives --logo-h). Square (1:1)
+        // logos look small at the default; bump this to give them presence.
+        logoHeight: z.string().optional(),
       })
       .strict(),
     hero: z

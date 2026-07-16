@@ -1,6 +1,7 @@
 import { getSiteData } from "@/lib/site-data";
 import { saveSettings } from "@/lib/admin/actions";
 import { requireCapability } from "@/lib/session";
+import { TOGGLEABLE_SECTIONS, isSectionHidden } from "@/lib/admin/sections";
 import PageHeader from "@/components/admin/PageHeader";
 import { SubmitButton, SaveStatus } from "@/components/admin/SubmitButton";
 
@@ -186,6 +187,34 @@ export default async function SettingsPage() {
             rows={2}
             defaultValue={map.embedSrc}
           />
+        </fieldset>
+
+        <fieldset>
+          <legend>Front-page sections</legend>
+          <p className="hint">
+            Turn a section off to park it — the content is kept and the
+            navigation updates to match. Parked sections are ideas you can bring
+            back any time.
+          </p>
+          <ul className="admin-caplist admin-caplist--wide">
+            {TOGGLEABLE_SECTIONS.map((sec) => (
+              <li key={sec.key}>
+                <label className="admin-caplist-item">
+                  <input
+                    type="checkbox"
+                    name={`show.${sec.key}`}
+                    defaultChecked={
+                      !isSectionHidden(settings.sectionsHidden, sec.key)
+                    }
+                  />
+                  <span>
+                    <span className="admin-caplist-label">{sec.label}</span>
+                    <span className="admin-caplist-blurb">{sec.blurb}</span>
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
         </fieldset>
 
         <div className="row">

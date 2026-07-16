@@ -60,14 +60,20 @@ ahead. From there you can:
 - **Opening hours** — the open/close times plus the booking-window rules
   (min/max length, changeover buffer, days ahead, hold expiry).
 - **Content / Lists / Pricing / Settings** — edit every section, add/remove/
-  reorder lists, set rate tiers, BACS, door code, map, contact, emails.
-- **Team** — add or remove **sub-admins**. A sub-admin can manage bookings,
-  blocks, holds, opening hours and pricing (everything to run the diary day to
-  day) but not site content, settings, testing mode or the team. Roles are
-  enforced
-  server-side on every page and mutation; the sidebar only shows what a role can
-  reach. The owner (seeded from `ADMIN_EMAIL`) always has full access and can't
-  be removed from the UI.
+  reorder lists, set rate tiers, BACS, door code, map, contact, emails. The
+  content editor is a jump-nav plus collapsible sections (one open at a time) so
+  it isn't one long scroll. Settings also **park front-page sections** on/off:
+  §02 "Five kinds of day" ships parked (its content is kept and the nav updates
+  to match); turn it — or any other editorial section — back on any time.
+- **Front desk (dashboard)** — the door code lives here for a quick set, since
+  it changes regularly; alongside the day's confirmations and who's in.
+- **Team** — add or remove **sub-admins** and tick **exactly which admin
+  sections** each one can reach (bookings, hours, content, lists, pricing,
+  settings). Managing the team and testing/reset stay owner-only and are never
+  delegatable. Access is enforced server-side on every page and mutation, read
+  fresh so changes take effect without re-login; the sidebar only shows what a
+  user can reach. The owner (seeded from `ADMIN_EMAIL`) always has full access
+  and can't be removed from the UI.
 - **Testing mode** (dashboard, owner only) — turn on to trial every feature end
   to end; a banner shows on the public site. Turning it off **restores the
   content and deletes any bookings made during the test** (snapshot-on-enter,

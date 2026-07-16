@@ -33,6 +33,10 @@ model SiteSettings {
   fromEmail     String   @default("hello@studioone.room")
   contact       Json // email, phone, "replies within the hour"
   map           Json // lat, lng, zoom, tagLabel, coordsText, openMapsUrl, embedSrc
+  // Front-page sections the owner has parked (hidden). Keys match the section
+  // registry in lib/admin/sections.ts; e.g. ["days"] hides §02 but keeps its
+  // content so it can be turned back on later.
+  sectionsHidden String[] @default([])
   // Testing mode: snapshot current content/lists/blocks/holds on enter; on exit
   // restore them and delete bookings created during the test window.
   testMode      Boolean  @default(false)
@@ -174,8 +178,9 @@ model RecurringHold {
 }
 
 // The owner (seeded from ADMIN_EMAIL) has full access. Sub-admins are created
-// from the Team page and are scoped to bookings + opening hours (lib/admin/
-// permissions.ts). Role gates every admin page and mutation server-side.
+// from the Team page; the owner tailors which admin sections each one can reach
+// via `capabilities` (see lib/admin/permissions.ts). Role + capabilities gate
+// every admin page and mutation server-side.
 enum Role {
   OWNER
   SUBADMIN
@@ -187,5 +192,8 @@ model AdminUser {
   name         String?
   passwordHash String
   role         Role     @default(OWNER)
+  // Per-user allow-list of admin sections, for SUBADMINs only (owners ignore it
+  // and get everything). Values are Capability strings; empty = no access yet.
+  capabilities String[] @default([])
   createdAt    DateTime @default(now())
 }
