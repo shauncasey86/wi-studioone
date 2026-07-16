@@ -2,7 +2,11 @@ import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
 import crypto from "crypto";
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import {
+  S3Client,
+  PutObjectCommand,
+  DeleteObjectCommand,
+} from "@aws-sdk/client-s3";
 
 /**
  * Image storage (CLAUDE.md §3).
@@ -68,6 +72,17 @@ export function activeBackend(): "r2" | "filesystem" {
   return r2Config() ? "r2" : "filesystem";
 }
 
+function r2Client(r2: R2Config): S3Client {
+  return new S3Client({
+    region: "auto",
+    endpoint: `https://${r2.accountId}.r2.cloudflarestorage.com`,
+    credentials: {
+      accessKeyId: r2.accessKeyId,
+      secretAccessKey: r2.secretAccessKey,
+    },
+  });
+}
+
 export async function save(
   data: Buffer,
   contentType: string,
@@ -79,15 +94,7 @@ export async function save(
 
   const r2 = r2Config();
   if (r2) {
-    const client = new S3Client({
-      region: "auto",
-      endpoint: `https://${r2.accountId}.r2.cloudflarestorage.com`,
-      credentials: {
-        accessKeyId: r2.accessKeyId,
-        secretAccessKey: r2.secretAccessKey,
-      },
-    });
-    await client.send(
+    await r2Client(r2).send(
       new PutObjectCommand({
         Bucket: r2.bucket,
         Key: key,
@@ -103,6 +110,27 @@ export async function save(
   await fs.mkdir(uploadDir, { recursive: true });
   await fs.writeFile(path.join(uploadDir, key), data);
   return { key, url: `/api/media/${key}` };
+}
+
+// Delete an uploaded object from the active backend. Keys are bare `uuid.ext`
+// (no slashes) — reject anything path-like as a guard. Idempotent: a missing
+// file is not an error, so a half-cleaned state can always be retried.
+export async function remove(key: string): Promise<void> {
+  if (!key || key.includes("/") || key.includes("\\") || key.includes("..")) {
+    return;
+  }
+  const r2 = r2Config();
+  if (r2) {
+    await r2Client(r2).send(
+      new DeleteObjectCommand({ Bucket: r2.bucket, Key: key }),
+    );
+    return;
+  }
+  try {
+    await fs.unlink(path.join(uploadDir, key));
+  } catch {
+    // already gone — treat as success
+  }
 }
 
 // Only the filesystem backend serves through the app; R2 is served by its own

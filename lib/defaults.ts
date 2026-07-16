@@ -37,6 +37,8 @@ export const defaultContent = {
   hero: {
     titleLines: ["A room", "kept by", "the *hour.*"],
     sub: "Forty square metres, bare and daylit. Booked by the hour, up to eight at a time. Pay by transfer; the door code lands by email once it clears.",
+    bgImage: "",
+    bgOverlay: "",
     price: {
       amount: "£45",
       unit: "first hour",
@@ -134,11 +136,13 @@ export const defaultMap = {
     "https://www.openstreetmap.org/export/embed.html?bbox=-0.3323%2C53.7703%2C-0.3083%2C53.7843&layer=mapnik&marker=53.7773%2C-0.3203",
 };
 
+// Ordered to match the page (the topbar also sorts by page position, so the two
+// can never drift): day → room → the diary (Book) → before-you-book (Upkeep).
 export const defaultNavItems = [
   { label: "The day", anchor: "#days", cur: "Read" },
   { label: "The room", anchor: "#room", cur: "Look" },
-  { label: "Upkeep", anchor: "#care", cur: "Upkeep" },
   { label: "Book", anchor: "#book", cur: "Book" },
+  { label: "Upkeep", anchor: "#care", cur: "Upkeep" },
 ];
 
 export const defaultHeroEyebrows = [

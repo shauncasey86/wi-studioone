@@ -55,6 +55,11 @@ export const contentSchema = z
       .object({
         titleLines: z.array(z.string()), // rich
         sub: z.string(),
+        // Optional full-width photo behind the hero, with the colour wash laid
+        // translucently over it. bgOverlay (0–100) sets the wash strength.
+        // Optional so pre-existing content still validates.
+        bgImage: z.string().optional(),
+        bgOverlay: z.string().optional(),
         price: z
           .object({ amount: z.string(), unit: z.string(), fine: z.string() })
           .strict(),
